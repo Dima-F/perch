@@ -66,10 +66,13 @@ func (r *SessionsRepo) Delete(ctx context.Context, id int) error {
 // ListWithCatchCount повертає сесії з кількістю уловів
 func (r *SessionsRepo) ListWithCatchCount(ctx context.Context) ([]struct {
 	models.FishingSession
-	CatchCount int
+	CaughtCount int
+	LostCount   int
 }, error) {
 	rows, err := r.db.QueryContext(ctx, `
-		SELECT s.id, s.start_time, s.end_time, s.notes, COUNT(c.id) as catch_count
+		SELECT s.id, s.start_time, s.end_time, s.notes,
+		       COALESCE(SUM(c.count), 0)      as caught_count,
+		       COALESCE(SUM(c.lost_count), 0) as lost_count
 		FROM fishing_sessions s
 		LEFT JOIN catches c ON c.session_id = s.id
 		GROUP BY s.id
@@ -80,14 +83,16 @@ func (r *SessionsRepo) ListWithCatchCount(ctx context.Context) ([]struct {
 	defer rows.Close()
 	var out []struct {
 		models.FishingSession
-		CatchCount int
+		CaughtCount int
+		LostCount   int
 	}
 	for rows.Next() {
 		var row struct {
 			models.FishingSession
-			CatchCount int
+			CaughtCount int
+			LostCount   int
 		}
-		if err := rows.Scan(&row.ID, &row.StartTime, &row.EndTime, &row.Notes, &row.CatchCount); err != nil {
+		if err := rows.Scan(&row.ID, &row.StartTime, &row.EndTime, &row.Notes, &row.CaughtCount, &row.LostCount); err != nil {
 			return nil, err
 		}
 		out = append(out, row)

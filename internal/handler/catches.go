@@ -156,10 +156,16 @@ func catchFromForm(c *fiber.Ctx) (models.Catch, string) {
 		return catch, "Кількість — обов'язкове поле"
 	}
 	count, err := strconv.Atoi(countStr)
-	if err != nil || count < 1 {
-		return catch, "Кількість має бути більше 0"
+	if err != nil || count < 0 {
+		return catch, "Кількість не може бути від'ємною"
 	}
 	catch.Count = count
+
+	if s := c.FormValue("lost_count"); s != "" {
+		if v, err := strconv.Atoi(s); err == nil && v >= 0 {
+			catch.LostCount = v
+		}
+	}
 
 	if s := c.FormValue("avg_length_cm"); s != "" {
 		if v, err := strconv.ParseFloat(s, 64); err == nil {

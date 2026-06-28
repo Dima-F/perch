@@ -131,17 +131,18 @@ var JigSetups = []string{
 }
 
 type Catch struct {
-	ID          int      `db:"id"`
-	SessionID   int      `db:"session_id"`
-	FishID      int      `db:"fish_id"`
+	ID          int          `db:"id"`
+	SessionID   int          `db:"session_id"`
+	FishID      int          `db:"fish_id"`
 	Fish        *FishSpecies `db:"-"`
-	LureID      *int     `db:"lure_id"`
-	Lure        *Lure    `db:"-"`
-	Count       int      `db:"count"`
-	AvgLengthCm *float64 `db:"avg_length_cm"`
-	MaxLengthCm *float64 `db:"max_length_cm"`
-	Notes       *string  `db:"notes"`
-	WeightG     *int     `db:"weight_g"`
-	JigWeightG  *float64 `db:"jig_weight_g"`
-	JigSetup    *string  `db:"jig_setup"`
+	LureID      *int         `db:"lure_id"`
+	Lure        *Lure        `db:"-"`
+	Count       int          `db:"count"`
+	LostCount   int          `db:"lost_count"`
+	AvgLengthCm *float64     `db:"avg_length_cm"`
+	MaxLengthCm *float64     `db:"max_length_cm"`
+	Notes       *string      `db:"notes"`
+	WeightG     *int         `db:"weight_g"`
+	JigWeightG  *float64     `db:"jig_weight_g"`
+	JigSetup    *string      `db:"jig_setup"`
 }

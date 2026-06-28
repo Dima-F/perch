@@ -37,17 +37,29 @@ templ CatchFormDialog(c models.Catch, fish []models.FishSpecies, lures []models.
 				>{ lureName(l) }</option>
 			}
 		}
-		<label for="dlg-catch-count">
-			Кількість *
-			<input
-				id="dlg-catch-count"
-				name="count"
-				type="number"
-				min="1"
-				value={ fmt.Sprintf("%d", catchCountOrOne(c.Count)) }
-				required
-			/>
-		</label>
+		<div class="grid">
+			<label for="dlg-catch-count">
+				Піймано *
+				<input
+					id="dlg-catch-count"
+					name="count"
+					type="number"
+					min="0"
+					value={ fmt.Sprintf("%d", catchCountDefault(c.ID, c.Count)) }
+					required
+				/>
+			</label>
+			<label for="dlg-catch-lost">
+				Зійшло
+				<input
+					id="dlg-catch-lost"
+					name="lost_count"
+					type="number"
+					min="0"
+					value={ fmt.Sprintf("%d", c.LostCount) }
+				/>
+			</label>
+		</div>
 		<div class="grid">
 			<label for="dlg-catch-avg-len">
 				Ср. довжина (см)
@@ -124,6 +136,11 @@ templ CatchRowPartial(c models.Catch) {
 			}
 		</td>
 		<td>{ fmt.Sprintf("%d", c.Count) }</td>
+		<td>
+			if c.LostCount > 0 {
+				{ fmt.Sprintf("%d", c.LostCount) }
+			}
+		</td>
 		<td>
 			if c.AvgLengthCm != nil {
 				{ fmt.Sprintf("%.1f", *c.AvgLengthCm) }
@@ -219,8 +236,8 @@ func optIntStr(v *int) string {
 	return fmt.Sprintf("%d", *v)
 }
 
-func catchCountOrOne(count int) int {
-	if count == 0 {
+func catchCountDefault(id, count int) int {
+	if id == 0 && count == 0 {
 		return 1
 	}
 	return count

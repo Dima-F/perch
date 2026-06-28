@@ -10,7 +10,8 @@ import (
 
 templ SessionsList(sessions []struct {
 	models.FishingSession
-	CatchCount int
+	CaughtCount int
+	LostCount   int
 }) {
 	@layouts.Base("Сесії") {
 		<div class="page-header">
@@ -29,9 +30,9 @@ templ SessionsList(sessions []struct {
 					<th>Початок</th>
 					<th>Кінець</th>
 					<th>Тип</th>
-					<th>Улови</th>
+					<th>Піймано</th>
+					<th>Зійшло</th>
 					<th>Нотатки</th>
-					<th></th>
 				</tr>
 			</thead>
 			<tbody id="sessions-tbody">
@@ -58,7 +59,8 @@ templ SessionsList(sessions []struct {
 
 templ SessionRowPartial(s struct {
 	models.FishingSession
-	CatchCount int
+	CaughtCount int
+	LostCount   int
 }) {
 	<tr id={ fmt.Sprintf("session-%d", s.ID) }>
 		<td>
@@ -73,27 +75,16 @@ templ SessionRowPartial(s struct {
 				<mark class="ft-tag">{ ft.Name }</mark>
 			}
 		</td>
-		<td>{ fmt.Sprintf("%d", s.CatchCount) }</td>
+		<td>{ fmt.Sprintf("%d", s.CaughtCount) }</td>
+		<td>
+			if s.LostCount > 0 {
+				{ fmt.Sprintf("%d", s.LostCount) }
+			}
+		</td>
 		<td>
 			if s.Notes != nil {
 				{ *s.Notes }
 			}
-		</td>
-		<td>
-			<div class="row-actions">
-				@components.BtnIconAction("pencil-outline", "Редагувати", "secondary outline btn-sm", templ.Attributes{
-					"hx-get":    fmt.Sprintf("/sessions/%d/edit", s.ID),
-					"hx-target": "#dialog-content",
-					"hx-swap":   "innerHTML",
-					"onclick":   "document.getElementById('session-dialog').showModal()",
-				})
-				@components.BtnIconAction("delete-outline", "Видалити", "outline danger btn-sm", templ.Attributes{
-					"hx-post":    fmt.Sprintf("/sessions/%d/delete", s.ID),
-					"hx-confirm": "Видалити сесію?",
-					"hx-target":  "closest tr",
-					"hx-swap":    "delete",
-				})
-			</div>
 		</td>
 	</tr>
 }
@@ -184,22 +175,42 @@ func isFishingTypeSelected(s models.FishingSession, id int) bool {
 
 templ SessionDetail(session *models.FishingSession, catches []models.Catch, locations []models.Location) {
 	@layouts.Base("Сесія") {
-		<h1>Сесія { session.StartTime.Format("02.01.2006") }</h1>
-		<p>
-			<strong>Початок:</strong> { session.StartTime.Format("15:04") }
-			— <strong>Кінець:</strong> { session.EndTime.Format("15:04") }
-		</p>
-		if len(session.FishingTypes) > 0 {
-			<p>
-				<strong>Тип риболовлі:</strong>
-				for _, ft := range session.FishingTypes {
-					<mark class="ft-tag">{ ft.Name }</mark>
+		<div class="page-header">
+			<h1>Сесія { session.StartTime.Format("02.01.2006") }</h1>
+			<div class="row-actions">
+				@components.BtnIconAction("pencil-outline", "Редагувати", "secondary outline", templ.Attributes{
+					"hx-get":    fmt.Sprintf("/sessions/%d/edit", session.ID),
+					"hx-target": "#dialog-content",
+					"hx-swap":   "innerHTML",
+					"onclick":   "document.getElementById('session-dialog').showModal()",
+				})
+				@components.BtnIconAction("delete-outline", "Видалити", "outline danger", templ.Attributes{
+					"hx-post":                   fmt.Sprintf("/sessions/%d/delete", session.ID),
+					"hx-confirm":                "Видалити сесію?",
+					"hx-on:htmx:response-error": "alert(event.detail.xhr.responseText)",
+				})
+			</div>
+		</div>
+		<article>
+			<dl class="session-meta">
+				<dt>Початок</dt>
+				<dd>{ session.StartTime.Format("15:04") }</dd>
+				<dt>Кінець</dt>
+				<dd>{ session.EndTime.Format("15:04") }</dd>
+				if len(session.FishingTypes) > 0 {
+					<dt>Тип риболовлі</dt>
+					<dd>
+						for _, ft := range session.FishingTypes {
+							<mark class="ft-tag">{ ft.Name }</mark>
+						}
+					</dd>
 				}
-			</p>
-		}
-		if session.Notes != nil {
-			<p>{ *session.Notes }</p>
-		}
+				if session.Notes != nil {
+					<dt>Нотатки</dt>
+					<dd>{ *session.Notes }</dd>
+				}
+			</dl>
+		</article>
 		<div class="page-header">
 			<h2>Локації</h2>
 			@components.BtnIconAction("plus", "Додати локацію", "", templ.Attributes{
@@ -250,6 +261,7 @@ templ SessionDetail(session *models.FishingSession, catches []models.Catch, loca
 				<tr>
 					<th>Риба</th>
 					<th>К-сть</th>
+					<th>Зійшло</th>
 					<th>Ср. довж. (см)</th>
 					<th>Макс. довж. (см)</th>
 					<th>Вага (г)</th>
@@ -270,6 +282,14 @@ templ SessionDetail(session *models.FishingSession, catches []models.Catch, loca
 					<button type="button" rel="prev" onclick="this.closest('dialog').close()" aria-label="Закрити"></button>
 				</header>
 				<div id="catch-dialog-content"></div>
+			</article>
+		</dialog>
+		<dialog id="session-dialog">
+			<article>
+				<header>
+					<button type="button" rel="prev" onclick="this.closest('dialog').close()" aria-label="Закрити"></button>
+				</header>
+				<div id="dialog-content"></div>
 			</article>
 		</dialog>
 		<script>

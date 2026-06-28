@@ -9,6 +9,7 @@ input, select, textarea {
 
 nav, nav a, nav li { font-size: 0.9rem; }
 
+
 th, td { padding: 0.4rem 0.6rem; }
 
 /* Page header: h1 + action button in a row */
@@ -65,6 +66,20 @@ button.danger:hover, [role="button"].danger:hover {
 
 /* Nav icon vertical alignment */
 nav .mdi { vertical-align: middle; }
+
+/* Session detail metadata card */
+.session-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 1.25rem;
+  margin: 0;
+}
+.session-meta dt {
+  font-weight: 600;
+  color: var(--pico-muted-color);
+  white-space: nowrap;
+}
+.session-meta dd { margin: 0; }
 
 /* Fishing type tags */
 .ft-tag {

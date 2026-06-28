@@ -11,7 +11,7 @@ type CatchesRepo struct{ db *sql.DB }
 func NewCatches(db *sql.DB) *CatchesRepo { return &CatchesRepo{db: db} }
 
 const catchSelect = `
-	SELECT c.id, c.session_id, c.fish_id, c.lure_id, c.count,
+	SELECT c.id, c.session_id, c.fish_id, c.lure_id, c.count, c.lost_count,
 	       c.avg_length_cm, c.max_length_cm, c.notes, c.weight_g,
 	       c.jig_weight_g, c.jig_setup,
 	       f.name,
@@ -27,7 +27,7 @@ func scanCatch(row interface{ Scan(...any) error }) (*models.Catch, error) {
 	var fish models.FishSpecies
 	var lureModel, lureBrand, lureColor sql.NullString
 	err := row.Scan(
-		&c.ID, &c.SessionID, &c.FishID, &c.LureID, &c.Count,
+		&c.ID, &c.SessionID, &c.FishID, &c.LureID, &c.Count, &c.LostCount,
 		&c.AvgLengthCm, &c.MaxLengthCm, &c.Notes, &c.WeightG,
 		&c.JigWeightG, &c.JigSetup,
 		&fish.Name,
@@ -93,10 +93,10 @@ func (r *CatchesRepo) Get(ctx context.Context, id int) (*models.Catch, error) {
 
 func (r *CatchesRepo) Create(ctx context.Context, c models.Catch) (*models.Catch, error) {
 	res, err := r.db.ExecContext(ctx, `
-		INSERT INTO catches (session_id, fish_id, lure_id, count, avg_length_cm, max_length_cm,
+		INSERT INTO catches (session_id, fish_id, lure_id, count, lost_count, avg_length_cm, max_length_cm,
 		                     notes, weight_g, jig_weight_g, jig_setup)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		c.SessionID, c.FishID, c.LureID, c.Count, c.AvgLengthCm, c.MaxLengthCm,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		c.SessionID, c.FishID, c.LureID, c.Count, c.LostCount, c.AvgLengthCm, c.MaxLengthCm,
 		c.Notes, c.WeightG, c.JigWeightG, c.JigSetup,
 	)
 	if err != nil {
@@ -109,10 +109,10 @@ func (r *CatchesRepo) Create(ctx context.Context, c models.Catch) (*models.Catch
 
 func (r *CatchesRepo) Update(ctx context.Context, c models.Catch) error {
 	_, err := r.db.ExecContext(ctx, `
-		UPDATE catches SET fish_id=?, lure_id=?, count=?, avg_length_cm=?, max_length_cm=?,
+		UPDATE catches SET fish_id=?, lure_id=?, count=?, lost_count=?, avg_length_cm=?, max_length_cm=?,
 		                   notes=?, weight_g=?, jig_weight_g=?, jig_setup=?
 		WHERE id=?`,
-		c.FishID, c.LureID, c.Count, c.AvgLengthCm, c.MaxLengthCm,
+		c.FishID, c.LureID, c.Count, c.LostCount, c.AvgLengthCm, c.MaxLengthCm,
 		c.Notes, c.WeightG, c.JigWeightG, c.JigSetup, c.ID,
 	)
 	return err

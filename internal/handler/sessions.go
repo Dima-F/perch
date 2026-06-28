@@ -92,14 +92,8 @@ func (h *SessionHandler) Create(c *fiber.Ctx) error {
 	if err := h.sessions.SetSessionFishingTypes(c.Context(), created.ID, typeIDs); err != nil {
 		return err
 	}
-	created.FishingTypes, _ = h.sessions.ListSessionFishingTypes(c.Context(), created.ID)
-	c.Set("HX-Retarget", "#sessions-tbody")
-	c.Set("HX-Reswap", "afterbegin")
-	c.Set("HX-Trigger", "closeDialog")
-	return render(c, pages.SessionRowPartial(struct {
-		models.FishingSession
-		CatchCount int
-	}{*created, 0}))
+	c.Set("HX-Redirect", fmt.Sprintf("/sessions/%d", created.ID))
+	return c.SendStatus(fiber.StatusOK)
 }
 
 func (h *SessionHandler) Edit(c *fiber.Ctx) error {
@@ -142,15 +136,8 @@ func (h *SessionHandler) Update(c *fiber.Ctx) error {
 	if err := h.sessions.SetSessionFishingTypes(c.Context(), id, typeIDs); err != nil {
 		return err
 	}
-	s.FishingTypes, _ = h.sessions.ListSessionFishingTypes(c.Context(), id)
-	c.Set("HX-Retarget", fmt.Sprintf("#session-%d", id))
-	c.Set("HX-Reswap", "outerHTML")
-	c.Set("HX-Trigger", "closeDialog")
-	catchCount, _ := h.sessions.GetCatchCount(c.Context(), id)
-	return render(c, pages.SessionRowPartial(struct {
-		models.FishingSession
-		CatchCount int
-	}{s, catchCount}))
+	c.Set("HX-Redirect", fmt.Sprintf("/sessions/%d", id))
+	return c.SendStatus(fiber.StatusOK)
 }
 
 func (h *SessionHandler) Delete(c *fiber.Ctx) error {
@@ -158,9 +145,26 @@ func (h *SessionHandler) Delete(c *fiber.Ctx) error {
 	if err != nil {
 		return fiber.ErrBadRequest
 	}
+	catchCount, err := h.sessions.GetCatchCount(c.Context(), id)
+	if err != nil {
+		return err
+	}
+	locations, err := h.sessions.ListSessionLocations(c.Context(), id)
+	if err != nil {
+		return err
+	}
+	switch {
+	case catchCount > 0 && len(locations) > 0:
+		return fiber.NewError(fiber.StatusUnprocessableEntity, "Неможливо видалити сесію: спочатку видаліть улови та локації")
+	case catchCount > 0:
+		return fiber.NewError(fiber.StatusUnprocessableEntity, "Неможливо видалити сесію: спочатку видаліть улови")
+	case len(locations) > 0:
+		return fiber.NewError(fiber.StatusUnprocessableEntity, "Неможливо видалити сесію: спочатку видаліть локації")
+	}
 	if err := h.sessions.Delete(c.Context(), id); err != nil {
 		return err
 	}
+	c.Set("HX-Redirect", "/")
 	return c.SendStatus(fiber.StatusOK)
 }
 
@@ -263,17 +267,6 @@ func (h *SessionHandler) RemoveLocation(c *fiber.Ctx) error {
 
 func fishingTypeIDsFromForm(c *fiber.Ctx) []int {
 	raw := c.Request().PostArgs().PeekMulti("fishing_type_id")
-	ids := make([]int, 0, len(raw))
-	for _, b := range raw {
-		if id, err := strconv.Atoi(string(b)); err == nil {
-			ids = append(ids, id)
-		}
-	}
-	return ids
-}
-
-func locationIDsFromForm(c *fiber.Ctx) []int {
-	raw := c.Request().PostArgs().PeekMulti("location_id")
 	ids := make([]int, 0, len(raw))
 	for _, b := range raw {
 		if id, err := strconv.Atoi(string(b)); err == nil {
