@@ -1,0 +1,152 @@
+package pages
+
+import (
+	"fmt"
+	"perch/internal/models"
+	"perch/internal/templates/components"
+	"perch/internal/templates/layouts"
+)
+
+templ SpoolsList(spools []models.Spool) {
+	@layouts.Base("Шпулі", "gear", "/spools") {
+		<div class="page-header">
+			<h2>Шпулі</h2>
+			@components.BtnIconAction("plus", "Додати шпулю", "", templ.Attributes{
+				"hx-get":    "/spools/new",
+				"hx-target": "#dialog-content",
+				"hx-swap":   "innerHTML",
+				"onclick":   "document.getElementById('spool-dialog').showModal()",
+			})
+		</div>
+		<table>
+			<thead>
+				<tr>
+					<th>Котушка</th>
+					<th>Номер</th>
+					<th>Розмір</th>
+					<th>Плетінка</th>
+					<th>Нотатки</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody id="spools-tbody">
+				for _, s := range spools {
+					@SpoolRowPartial(s)
+				}
+			</tbody>
+		</table>
+		<dialog id="spool-dialog">
+			<article>
+				<header>
+					<button type="button" rel="prev" onclick="this.closest('dialog').close()" aria-label="Закрити"></button>
+				</header>
+				<div id="dialog-content"></div>
+			</article>
+		</dialog>
+		<script>
+			document.body.addEventListener('closeDialog', () =>
+				document.getElementById('spool-dialog').close()
+			)
+		</script>
+	}
+}
+
+templ SpoolRowPartial(s models.Spool) {
+	<tr id={ fmt.Sprintf("spool-%d", s.ID) }>
+		<td>
+			if s.Reel != nil {
+				if s.Reel.Brand != nil {
+					{ s.Reel.Brand.Name } { s.Reel.Name }
+				} else {
+					{ s.Reel.Name }
+				}
+			}
+		</td>
+		<td>{ fmt.Sprintf("%d", s.SpoolNumber) }</td>
+		<td>{ fmt.Sprintf("%d", s.Size) }</td>
+		<td>
+			if s.Braid != nil {
+				{ s.Braid.Name } ({ s.Braid.LineWidth })
+			}
+		</td>
+		<td>
+			if s.Notes != nil {
+				{ *s.Notes }
+			}
+		</td>
+		<td>
+			<div class="row-actions">
+				@components.BtnIconAction("pencil-outline", "Редагувати", "secondary outline btn-sm", templ.Attributes{
+					"hx-get":    fmt.Sprintf("/spools/%d/edit", s.ID),
+					"hx-target": "#dialog-content",
+					"hx-swap":   "innerHTML",
+					"onclick":   "document.getElementById('spool-dialog').showModal()",
+				})
+				@components.BtnIconAction("delete-outline", "Видалити", "outline danger btn-sm", templ.Attributes{
+					"hx-post":    fmt.Sprintf("/spools/%d/delete", s.ID),
+					"hx-confirm": "Видалити шпулю?",
+					"hx-target":  "closest tr",
+					"hx-swap":    "delete",
+				})
+			</div>
+		</td>
+	</tr>
+}
+
+templ SpoolFormDialog(s models.Spool, reels []models.Reel, braids []models.BraidedLine, errMsg string) {
+	<p><strong>{ spoolDialogTitle(s.ID) }</strong></p>
+	if errMsg != "" {
+		<p class="error">{ errMsg }</p>
+	}
+	<form hx-post={ spoolDialogAction(s.ID) } hx-target="#dialog-content" hx-swap="innerHTML">
+		@components.InputSelect("dlg-spool-reel", "reel_id", "Котушка", true) {
+			<option value="">— оберіть —</option>
+			for _, r := range reels {
+				<option value={ fmt.Sprintf("%d", r.ID) } selected?={ r.ID == s.ReelID }>{ spoolReelLabel(r) }</option>
+			}
+		}
+		@components.InputText("dlg-spool-number", "spool_number", "Номер шпулі", spoolIntStr(s.SpoolNumber), true)
+		@components.InputText("dlg-spool-size", "size", "Розмір", spoolIntStr(s.Size), true)
+		@components.InputSelect("dlg-spool-braid", "braid_id", "Плетінка", false) {
+			<option value="">— без плетінки —</option>
+			for _, bl := range braids {
+				<option value={ fmt.Sprintf("%d", bl.ID) } selected?={ s.Braid != nil && bl.ID == s.Braid.ID }>{ bl.Name } ({ bl.LineWidth })</option>
+			}
+		}
+		@components.InputTextarea("dlg-spool-notes", "notes", "Нотатки", 3, s.Notes)
+		<div class="form-actions">
+			@components.BtnSubmit("content-save-outline", "Зберегти")
+			@components.BtnAction("close", "Скасувати", "secondary outline", templ.Attributes{
+				"onclick": "this.closest('dialog').close()",
+			})
+		</div>
+	</form>
+}
+
+func spoolDialogTitle(id int) string {
+	if id == 0 {
+		return "Нова шпуля"
+	}
+	return "Редагувати шпулю"
+}
+
+func spoolDialogAction(id int) string {
+	if id == 0 {
+		return "/spools"
+	}
+	return fmt.Sprintf("/spools/%d", id)
+}
+
+func spoolReelLabel(r models.Reel) string {
+	if r.Brand != nil {
+		return r.Brand.Name + " " + r.Name
+	}
+	return r.Name
+}
+
+func spoolIntStr(v int) string {
+	if v == 0 {
+		return ""
+	}
+	return fmt.Sprintf("%d", v)
+}

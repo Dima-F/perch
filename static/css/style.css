@@ -67,6 +67,61 @@ button.danger:hover, [role="button"].danger:hover {
 /* Nav icon vertical alignment */
 nav .mdi { vertical-align: middle; }
 
+/* Header bottom separator */
+header[class*="container"] {
+  border-bottom: 1px solid var(--pico-muted-border-color);
+  padding-bottom: 0.5rem;
+}
+
+/* Module links */
+.mod-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding-bottom: 0.15rem;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.mod-link:hover { border-bottom-color: var(--pico-muted-border-color); }
+.mod-link[aria-current="page"] {
+  border-bottom-color: var(--pico-primary);
+  font-weight: 600;
+}
+
+/* Sub-navigation (second level) */
+.subnav {
+  padding: 0.4rem 0 0;
+  margin-top: 0.15rem;
+}
+.subnav ul {
+  display: flex;
+  gap: 0.3rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  justify-content: flex-end;
+}
+.subnav a {
+  font-size: 0.82rem;
+  padding: 0.18rem 0.75rem;
+  border-radius: 2rem;
+  border: 1px solid transparent;
+  text-decoration: none;
+  color: var(--pico-muted-color);
+  transition: all 0.15s ease;
+}
+.subnav a:hover {
+  color: var(--pico-color);
+  border-color: var(--pico-muted-border-color);
+  background: var(--pico-card-background-color);
+}
+.subnav a[aria-current="page"] {
+  background: var(--pico-primary);
+  color: var(--pico-primary-inverse, #fff);
+  border-color: var(--pico-primary);
+  font-weight: 500;
+}
+
 /* Session detail metadata card */
 .session-meta {
   display: grid;

@@ -110,12 +110,13 @@ type BraidedLine struct {
 }
 
 type Spool struct {
-	ID          int     `db:"id"`
-	ReelID      int     `db:"reel_id"`
-	Reel        *Reel   `db:"-"`
-	Notes       *string `db:"notes"`
-	SpoolNumber int     `db:"spool_number"`
-	Size        int     `db:"size"`
+	ID          int          `db:"id"`
+	ReelID      int          `db:"reel_id"`
+	Reel        *Reel        `db:"-"`
+	Braid       *BraidedLine `db:"-"`
+	Notes       *string      `db:"notes"`
+	SpoolNumber int          `db:"spool_number"`
+	Size        int          `db:"size"`
 }
 
 type FishingSession struct {

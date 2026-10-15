@@ -35,8 +35,13 @@ func main() {
 	waterBodyTypes := sqliterepo.NewWaterBodyTypes(database)
 	brands := sqliterepo.NewBrands(database)
 	fishSpecies := sqliterepo.NewFishSpecies(database)
+	blanks := sqliterepo.NewBlanks(database)
+	blankTypes := sqliterepo.NewBlankTypes(database)
+	reels := sqliterepo.NewReels(database)
+	braidedLines := sqliterepo.NewBraidedLines(database)
+	spools := sqliterepo.NewSpools(database)
 
-	h := handler.New(sessions, catches, locations, lures, lureModels, lureTypes, fishingTypes, waterBodies, waterBodyTypes, brands, fishSpecies)
+	h := handler.New(sessions, catches, locations, lures, lureModels, lureTypes, fishingTypes, waterBodies, waterBodyTypes, brands, fishSpecies, blanks, blankTypes, reels, braidedLines, spools)
 
 	app := fiber.New(fiber.Config{
 		ErrorHandler: func(c *fiber.Ctx, err error) error {
@@ -60,6 +65,10 @@ func main() {
 	h.WaterBodies.Register(app.Group("/water-bodies"))
 	h.Brands.Register(app.Group("/brands"))
 	h.FishSpecies.Register(app.Group("/fish-species"))
+	h.Blanks.Register(app.Group("/blanks"))
+	h.Reels.Register(app.Group("/reels"))
+	h.BraidedLines.Register(app.Group("/braided-lines"))
+	h.Spools.Register(app.Group("/spools"))
 
 	addr := os.Getenv("ADDR")
 	if addr == "" {

@@ -8,7 +8,7 @@ import (
 )
 
 templ BrandsList(brands []models.Brand) {
-	@layouts.Base("Бренди") {
+	@layouts.Base("Бренди", "references", "/brands") {
 		<div class="page-header">
 			<h2>Бренди</h2>
 			@components.BtnIconAction("plus", "Додати бренд", "", templ.Attributes{

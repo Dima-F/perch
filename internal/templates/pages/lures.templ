@@ -8,7 +8,7 @@ import (
 )
 
 templ LuresList(lures []models.Lure) {
-	@layouts.Base("Приманки") {
+	@layouts.Base("Приманки", "lures", "/lures") {
 		<div class="page-header">
 			<h2>Приманки</h2>
 			@components.BtnIconAction("plus", "Додати приманку", "", templ.Attributes{

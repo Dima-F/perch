@@ -1,6 +1,6 @@
 package layouts
 
-templ Base(title string) {
+templ Base(title string, module string, activePath string) {
 	<!DOCTYPE html>
 	<html lang="uk">
 		<head>
@@ -19,19 +19,63 @@ templ Base(title string) {
 						<li><strong>Perch</strong></li>
 					</ul>
 					<ul>
-						<li><a href="/"><i class="mdi mdi-calendar-text-outline"></i> Сесії</a></li>
-						<li><a href="/locations"><i class="mdi mdi-map-marker-outline"></i> Локації</a></li>
-						<li><a href="/lures"><i class="mdi mdi-hook"></i> Приманки</a></li>
-							<li><a href="/lure-models"><i class="mdi mdi-format-list-bulleted"></i> Моделі</a></li>
-							<li><a href="/water-bodies"><i class="mdi mdi-waves"></i> Водойми</a></li>
-							<li><a href="/brands"><i class="mdi mdi-tag-outline"></i> Бренди</a></li>
-							<li><a href="/fish-species"><i class="mdi mdi-fish"></i> Види риб</a></li>
+						<li>@moduleLink("/", "calendar-text-outline", "Журнал", module == "journal")</li>
+						<li>@moduleLink("/locations", "map-marker-outline", "Місця", module == "places")</li>
+						<li>@moduleLink("/lures", "hook", "Приманки", module == "lures")</li>
+						<li>@moduleLink("/blanks", "wrench-outline", "Спорядження", module == "gear")</li>
+						<li>@moduleLink("/brands", "cog-outline", "Довідники", module == "references")</li>
 					</ul>
 				</nav>
+				if module == "places" || module == "lures" || module == "references" || module == "gear" {
+					<nav class="subnav">
+						<ul>
+							if module == "places" {
+								<li>@subnavLink("/locations", "Локації", activePath == "/locations")</li>
+								<li>@subnavLink("/water-bodies", "Водойми", activePath == "/water-bodies")</li>
+							}
+							if module == "lures" {
+								<li>@subnavLink("/lures", "Приманки", activePath == "/lures")</li>
+								<li>@subnavLink("/lure-models", "Моделі", activePath == "/lure-models")</li>
+							}
+							if module == "references" {
+								<li>@subnavLink("/brands", "Бренди", activePath == "/brands")</li>
+								<li>@subnavLink("/fish-species", "Види риб", activePath == "/fish-species")</li>
+							}
+							if module == "gear" {
+								<li>@subnavLink("/blanks", "Вудилища", activePath == "/blanks")</li>
+								<li>@subnavLink("/reels", "Котушки", activePath == "/reels")</li>
+								<li>@subnavLink("/braided-lines", "Плетінки", activePath == "/braided-lines")</li>
+								<li>@subnavLink("/spools", "Шпулі", activePath == "/spools")</li>
+							}
+						</ul>
+					</nav>
+				}
 			</header>
 			<main class="container">
 				{ children... }
 			</main>
 		</body>
 	</html>
+}
+
+templ moduleLink(href string, icon string, label string, active bool) {
+	if active {
+		<a href={ templ.URL(href) } aria-current="page" class="mod-link">
+			<i class={ "mdi mdi-" + icon }></i>
+			{ label }
+		</a>
+	} else {
+		<a href={ templ.URL(href) } class="mod-link">
+			<i class={ "mdi mdi-" + icon }></i>
+			{ label }
+		</a>
+	}
+}
+
+templ subnavLink(href string, label string, active bool) {
+	if active {
+		<a href={ templ.URL(href) } aria-current="page">{ label }</a>
+	} else {
+		<a href={ templ.URL(href) }>{ label }</a>
+	}
 }

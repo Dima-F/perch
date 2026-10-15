@@ -1,0 +1,153 @@
+package pages
+
+import (
+	"fmt"
+	"perch/internal/models"
+	"perch/internal/templates/components"
+	"perch/internal/templates/layouts"
+)
+
+templ BlanksList(blanks []models.Blank) {
+	@layouts.Base("Вудилища", "gear", "/blanks") {
+		<div class="page-header">
+			<h2>Вудилища</h2>
+			@components.BtnIconAction("plus", "Додати вудилище", "", templ.Attributes{
+				"hx-get":    "/blanks/new",
+				"hx-target": "#dialog-content",
+				"hx-swap":   "innerHTML",
+				"onclick":   "document.getElementById('blank-dialog').showModal()",
+			})
+		</div>
+		<table>
+			<thead>
+				<tr>
+					<th>Назва</th>
+					<th>Бренд</th>
+					<th>Тип</th>
+					<th>Тест</th>
+					<th>Довжина</th>
+					<th>Нотатки</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody id="blanks-tbody">
+				for _, b := range blanks {
+					@BlankRowPartial(b)
+				}
+			</tbody>
+		</table>
+		<dialog id="blank-dialog">
+			<article>
+				<header>
+					<button type="button" rel="prev" onclick="this.closest('dialog').close()" aria-label="Закрити"></button>
+				</header>
+				<div id="dialog-content"></div>
+			</article>
+		</dialog>
+		<script>
+			document.body.addEventListener('closeDialog', () =>
+				document.getElementById('blank-dialog').close()
+			)
+		</script>
+	}
+}
+
+templ BlankRowPartial(b models.Blank) {
+	<tr id={ fmt.Sprintf("blank-%d", b.ID) }>
+		<td>{ b.Name }</td>
+		<td>
+			if b.Brand != nil {
+				{ b.Brand.Name }
+			}
+		</td>
+		<td>
+			if b.BlankType != nil {
+				{ b.BlankType.Name }
+			}
+		</td>
+		<td>{ b.Casting }</td>
+		<td>{ b.Length }</td>
+		<td>
+			if b.Notes != nil {
+				{ *b.Notes }
+			}
+		</td>
+		<td>
+			<div class="row-actions">
+				@components.BtnIconAction("pencil-outline", "Редагувати", "secondary outline btn-sm", templ.Attributes{
+					"hx-get":    fmt.Sprintf("/blanks/%d/edit", b.ID),
+					"hx-target": "#dialog-content",
+					"hx-swap":   "innerHTML",
+					"onclick":   "document.getElementById('blank-dialog').showModal()",
+				})
+				@components.BtnIconAction("delete-outline", "Видалити", "outline danger btn-sm", templ.Attributes{
+					"hx-post":    fmt.Sprintf("/blanks/%d/delete", b.ID),
+					"hx-confirm": "Видалити вудилище?",
+					"hx-target":  "closest tr",
+					"hx-swap":    "delete",
+				})
+			</div>
+		</td>
+	</tr>
+}
+
+templ BlankFormDialog(b models.Blank, blankTypes []models.BlankType, brands []models.Brand, errMsg string) {
+	<p><strong>{ blankDialogTitle(b.ID) }</strong></p>
+	if errMsg != "" {
+		<p class="error">{ errMsg }</p>
+	}
+	<form hx-post={ blankDialogAction(b.ID) } hx-target="#dialog-content" hx-swap="innerHTML">
+		@components.InputText("dlg-blank-name", "name", "Назва", b.Name, true)
+		@components.InputSelect("dlg-blank-brand", "brand_id", "Бренд", true) {
+			<option value="">— оберіть —</option>
+			for _, br := range brands {
+				<option value={ fmt.Sprintf("%d", br.ID) } selected?={ br.ID == b.BrandID }>{ br.Name }</option>
+			}
+		}
+		@components.InputSelect("dlg-blank-type", "blank_type_id", "Тип", true) {
+			<option value="">— оберіть —</option>
+			for _, bt := range blankTypes {
+				<option value={ fmt.Sprintf("%d", bt.ID) } selected?={ bt.ID == b.BlankTypeID }>{ bt.Name }</option>
+			}
+		}
+		@components.InputText("dlg-blank-casting", "casting", "Тест", b.Casting, true)
+		@components.InputText("dlg-blank-length", "length", "Довжина", b.Length, true)
+		@components.InputText("dlg-blank-line", "line", "Шнур", blankLineStr(b.Line), false)
+		@components.InputText("dlg-blank-bought-at", "bought_at", "Куплено", blankBoughtAtStr(b.BoughtAt), false)
+		@components.InputTextarea("dlg-blank-notes", "notes", "Нотатки", 3, b.Notes)
+		<div class="form-actions">
+			@components.BtnSubmit("content-save-outline", "Зберегти")
+			@components.BtnAction("close", "Скасувати", "secondary outline", templ.Attributes{
+				"onclick": "this.closest('dialog').close()",
+			})
+		</div>
+	</form>
+}
+
+func blankDialogTitle(id int) string {
+	if id == 0 {
+		return "Нове вудилище"
+	}
+	return "Редагувати вудилище"
+}
+
+func blankDialogAction(id int) string {
+	if id == 0 {
+		return "/blanks"
+	}
+	return fmt.Sprintf("/blanks/%d", id)
+}
+
+func blankLineStr(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
+func blankBoughtAtStr(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}

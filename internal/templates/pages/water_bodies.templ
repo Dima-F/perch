@@ -8,7 +8,7 @@ import (
 )
 
 templ WaterBodiesList(wbs []models.WaterBody) {
-	@layouts.Base("Водойми") {
+	@layouts.Base("Водойми", "places", "/water-bodies") {
 		<div class="page-header">
 			<h2>Водойми</h2>
 			@components.BtnIconAction("plus", "Додати водойму", "", templ.Attributes{

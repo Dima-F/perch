@@ -8,7 +8,7 @@ import (
 )
 
 templ FishSpeciesList(species []models.FishSpecies) {
-	@layouts.Base("Види риб") {
+	@layouts.Base("Види риб", "references", "/fish-species") {
 		<div class="page-header">
 			<h2>Види риб</h2>
 			@components.BtnIconAction("plus", "Додати вид", "", templ.Attributes{

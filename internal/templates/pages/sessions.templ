@@ -13,7 +13,7 @@ templ SessionsList(sessions []struct {
 	CaughtCount int
 	LostCount   int
 }) {
-	@layouts.Base("Сесії") {
+	@layouts.Base("Сесії", "journal", "/") {
 		<div class="page-header">
 			<h2>Рибальські сесії</h2>
 			@components.BtnIconAction("plus", "Нова сесія", "", templ.Attributes{
@@ -174,7 +174,7 @@ func isFishingTypeSelected(s models.FishingSession, id int) bool {
 }
 
 templ SessionDetail(session *models.FishingSession, catches []models.Catch, locations []models.Location) {
-	@layouts.Base("Сесія") {
+	@layouts.Base("Сесія", "journal", "/") {
 		<div class="page-header">
 			<h1>Сесія { session.StartTime.Format("02.01.2006") }</h1>
 			<div class="row-actions">

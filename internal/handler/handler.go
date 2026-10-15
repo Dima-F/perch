@@ -13,6 +13,10 @@ type Handlers struct {
 	WaterBodies *WaterBodyHandler
 	Brands      *BrandHandler
 	FishSpecies *FishSpeciesHandler
+	Blanks      *BlankHandler
+	Reels        *ReelHandler
+	BraidedLines *BraidedLineHandler
+	Spools       *SpoolHandler
 }
 
 func New(
@@ -27,6 +31,11 @@ func New(
 	waterBodyTypes *sqlite.WaterBodyTypesRepo,
 	brands *sqlite.BrandsRepo,
 	fishSpecies *sqlite.FishSpeciesRepo,
+	blanks *sqlite.BlanksRepo,
+	blankTypes *sqlite.BlankTypesRepo,
+	reels *sqlite.ReelsRepo,
+	braidedLines *sqlite.BraidedLinesRepo,
+	spools *sqlite.SpoolsRepo,
 ) *Handlers {
 	return &Handlers{
 		Sessions:    &SessionHandler{sessions: sessions, catches: catches, fishingTypes: fishingTypes, locations: locations},
@@ -37,5 +46,9 @@ func New(
 		WaterBodies: &WaterBodyHandler{waterBodies: waterBodies, waterBodyTypes: waterBodyTypes},
 		Brands:      &BrandHandler{brands: brands},
 		FishSpecies: &FishSpeciesHandler{fishSpecies: fishSpecies},
+		Blanks:      &BlankHandler{blanks: blanks, blankTypes: blankTypes, brands: brands},
+		Reels:        &ReelHandler{reels: reels, brands: brands},
+		BraidedLines: &BraidedLineHandler{braidedLines: braidedLines, brands: brands},
+		Spools:       &SpoolHandler{spools: spools, reels: reels, braidedLines: braidedLines},
 	}
 }

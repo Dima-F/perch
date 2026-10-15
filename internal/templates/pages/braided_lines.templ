@@ -1,0 +1,164 @@
+package pages
+
+import (
+	"fmt"
+	"perch/internal/models"
+	"perch/internal/templates/components"
+	"perch/internal/templates/layouts"
+)
+
+templ BraidedLinesList(lines []models.BraidedLine) {
+	@layouts.Base("Плетінки", "gear", "/braided-lines") {
+		<div class="page-header">
+			<h2>Плетінки</h2>
+			@components.BtnIconAction("plus", "Додати плетінку", "", templ.Attributes{
+				"hx-get":    "/braided-lines/new",
+				"hx-target": "#dialog-content",
+				"hx-swap":   "innerHTML",
+				"onclick":   "document.getElementById('braid-dialog').showModal()",
+			})
+		</div>
+		<table>
+			<thead>
+				<tr>
+					<th>Назва</th>
+					<th>Бренд</th>
+					<th>Товщина</th>
+					<th>Навантаження</th>
+					<th>Колір</th>
+					<th>Довжина, м</th>
+					<th>Нотатки</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody id="braided-lines-tbody">
+				for _, bl := range lines {
+					@BraidedLineRowPartial(bl)
+				}
+			</tbody>
+		</table>
+		<dialog id="braid-dialog">
+			<article>
+				<header>
+					<button type="button" rel="prev" onclick="this.closest('dialog').close()" aria-label="Закрити"></button>
+				</header>
+				<div id="dialog-content"></div>
+			</article>
+		</dialog>
+		<script>
+			document.body.addEventListener('closeDialog', () =>
+				document.getElementById('braid-dialog').close()
+			)
+		</script>
+	}
+}
+
+templ BraidedLineRowPartial(bl models.BraidedLine) {
+	<tr id={ fmt.Sprintf("braid-%d", bl.ID) }>
+		<td>{ bl.Name }</td>
+		<td>
+			if bl.Brand != nil {
+				{ bl.Brand.Name }
+			}
+		</td>
+		<td>{ bl.LineWidth }</td>
+		<td>
+			if bl.MaxLoad != nil {
+				{ fmt.Sprintf("%.1f кг", *bl.MaxLoad) }
+			}
+		</td>
+		<td>
+			if bl.Color != nil {
+				{ *bl.Color }
+			}
+		</td>
+		<td>
+			if bl.Length != nil {
+				{ fmt.Sprintf("%d", *bl.Length) }
+			}
+		</td>
+		<td>
+			if bl.Notes != nil {
+				{ *bl.Notes }
+			}
+		</td>
+		<td>
+			<div class="row-actions">
+				@components.BtnIconAction("pencil-outline", "Редагувати", "secondary outline btn-sm", templ.Attributes{
+					"hx-get":    fmt.Sprintf("/braided-lines/%d/edit", bl.ID),
+					"hx-target": "#dialog-content",
+					"hx-swap":   "innerHTML",
+					"onclick":   "document.getElementById('braid-dialog').showModal()",
+				})
+				@components.BtnIconAction("delete-outline", "Видалити", "outline danger btn-sm", templ.Attributes{
+					"hx-post":    fmt.Sprintf("/braided-lines/%d/delete", bl.ID),
+					"hx-confirm": "Видалити плетінку?",
+					"hx-target":  "closest tr",
+					"hx-swap":    "delete",
+				})
+			</div>
+		</td>
+	</tr>
+}
+
+templ BraidedLineFormDialog(bl models.BraidedLine, brands []models.Brand, errMsg string) {
+	<p><strong>{ braidDialogTitle(bl.ID) }</strong></p>
+	if errMsg != "" {
+		<p class="error">{ errMsg }</p>
+	}
+	<form hx-post={ braidDialogAction(bl.ID) } hx-target="#dialog-content" hx-swap="innerHTML">
+		@components.InputText("dlg-braid-name", "name", "Назва", bl.Name, true)
+		@components.InputSelect("dlg-braid-brand", "brand_id", "Бренд", true) {
+			<option value="">— оберіть —</option>
+			for _, b := range brands {
+				<option value={ fmt.Sprintf("%d", b.ID) } selected?={ b.ID == bl.BrandID }>{ b.Name }</option>
+			}
+		}
+		@components.InputText("dlg-braid-width", "line_width", "Товщина", bl.LineWidth, true)
+		@components.InputText("dlg-braid-load", "max_load", "Навантаження, кг", braidFloat(bl.MaxLoad), false)
+		@components.InputText("dlg-braid-color", "color", "Колір", braidStr(bl.Color), false)
+		@components.InputText("dlg-braid-length", "length", "Довжина, м", braidIntStr(bl.Length), false)
+		@components.InputTextarea("dlg-braid-notes", "notes", "Нотатки", 3, bl.Notes)
+		<div class="form-actions">
+			@components.BtnSubmit("content-save-outline", "Зберегти")
+			@components.BtnAction("close", "Скасувати", "secondary outline", templ.Attributes{
+				"onclick": "this.closest('dialog').close()",
+			})
+		</div>
+	</form>
+}
+
+func braidDialogTitle(id int) string {
+	if id == 0 {
+		return "Нова плетінка"
+	}
+	return "Редагувати плетінку"
+}
+
+func braidDialogAction(id int) string {
+	if id == 0 {
+		return "/braided-lines"
+	}
+	return fmt.Sprintf("/braided-lines/%d", id)
+}
+
+func braidStr(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
+func braidIntStr(v *int) string {
+	if v == nil {
+		return ""
+	}
+	return fmt.Sprintf("%d", *v)
+}
+
+func braidFloat(v *float64) string {
+	if v == nil {
+		return ""
+	}
+	return fmt.Sprintf("%g", *v)
+}

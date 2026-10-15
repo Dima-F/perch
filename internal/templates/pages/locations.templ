@@ -8,7 +8,7 @@ import (
 )
 
 templ LocationsList(locations []models.Location) {
-	@layouts.Base("Локації") {
+	@layouts.Base("Локації", "places", "/locations") {
 		<div class="page-header">
 			<h2>Локації</h2>
 			@components.BtnIconAction("plus", "Додати локацію", "", templ.Attributes{

@@ -1,0 +1,155 @@
+package pages
+
+import (
+	"fmt"
+	"perch/internal/models"
+	"perch/internal/templates/components"
+	"perch/internal/templates/layouts"
+)
+
+templ ReelsList(reels []models.Reel) {
+	@layouts.Base("Котушки", "gear", "/reels") {
+		<div class="page-header">
+			<h2>Котушки</h2>
+			@components.BtnIconAction("plus", "Додати котушку", "", templ.Attributes{
+				"hx-get":    "/reels/new",
+				"hx-target": "#dialog-content",
+				"hx-swap":   "innerHTML",
+				"onclick":   "document.getElementById('reel-dialog').showModal()",
+			})
+		</div>
+		<table>
+			<thead>
+				<tr>
+					<th>Назва</th>
+					<th>Бренд</th>
+					<th>Розмір</th>
+					<th>Підшипники</th>
+					<th>Передача</th>
+					<th>Нотатки</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody id="reels-tbody">
+				for _, r := range reels {
+					@ReelRowPartial(r)
+				}
+			</tbody>
+		</table>
+		<dialog id="reel-dialog">
+			<article>
+				<header>
+					<button type="button" rel="prev" onclick="this.closest('dialog').close()" aria-label="Закрити"></button>
+				</header>
+				<div id="dialog-content"></div>
+			</article>
+		</dialog>
+		<script>
+			document.body.addEventListener('closeDialog', () =>
+				document.getElementById('reel-dialog').close()
+			)
+		</script>
+	}
+}
+
+templ ReelRowPartial(r models.Reel) {
+	<tr id={ fmt.Sprintf("reel-%d", r.ID) }>
+		<td>{ r.Name }</td>
+		<td>
+			if r.Brand != nil {
+				{ r.Brand.Name }
+			}
+		</td>
+		<td>
+			if r.ReelSize != nil {
+				{ fmt.Sprintf("%d", *r.ReelSize) }
+			}
+		</td>
+		<td>
+			if r.BearingCount != nil {
+				{ *r.BearingCount }
+			}
+		</td>
+		<td>
+			if r.GearRate != nil {
+				{ *r.GearRate }
+			}
+		</td>
+		<td>
+			if r.Notes != nil {
+				{ *r.Notes }
+			}
+		</td>
+		<td>
+			<div class="row-actions">
+				@components.BtnIconAction("pencil-outline", "Редагувати", "secondary outline btn-sm", templ.Attributes{
+					"hx-get":    fmt.Sprintf("/reels/%d/edit", r.ID),
+					"hx-target": "#dialog-content",
+					"hx-swap":   "innerHTML",
+					"onclick":   "document.getElementById('reel-dialog').showModal()",
+				})
+				@components.BtnIconAction("delete-outline", "Видалити", "outline danger btn-sm", templ.Attributes{
+					"hx-post":    fmt.Sprintf("/reels/%d/delete", r.ID),
+					"hx-confirm": "Видалити котушку?",
+					"hx-target":  "closest tr",
+					"hx-swap":    "delete",
+				})
+			</div>
+		</td>
+	</tr>
+}
+
+templ ReelFormDialog(r models.Reel, brands []models.Brand, errMsg string) {
+	<p><strong>{ reelDialogTitle(r.ID) }</strong></p>
+	if errMsg != "" {
+		<p class="error">{ errMsg }</p>
+	}
+	<form hx-post={ reelDialogAction(r.ID) } hx-target="#dialog-content" hx-swap="innerHTML">
+		@components.InputText("dlg-reel-name", "name", "Назва", r.Name, true)
+		@components.InputSelect("dlg-reel-brand", "brand_id", "Бренд", false) {
+			<option value="">— без бренду —</option>
+			for _, b := range brands {
+				<option value={ fmt.Sprintf("%d", b.ID) } selected?={ r.BrandID != nil && b.ID == *r.BrandID }>{ b.Name }</option>
+			}
+		}
+		@components.InputText("dlg-reel-size", "reel_size", "Розмір", reelIntStr(r.ReelSize), false)
+		@components.InputText("dlg-reel-bearing", "bearing_count", "Підшипники", reelStr(r.BearingCount), false)
+		@components.InputText("dlg-reel-gear", "gear_rate", "Передача", reelStr(r.GearRate), false)
+		@components.InputText("dlg-reel-bought-at", "bought_at", "Куплено", reelStr(r.BoughtAt), false)
+		@components.InputTextarea("dlg-reel-notes", "notes", "Нотатки", 3, r.Notes)
+		<div class="form-actions">
+			@components.BtnSubmit("content-save-outline", "Зберегти")
+			@components.BtnAction("close", "Скасувати", "secondary outline", templ.Attributes{
+				"onclick": "this.closest('dialog').close()",
+			})
+		</div>
+	</form>
+}
+
+func reelDialogTitle(id int) string {
+	if id == 0 {
+		return "Нова котушка"
+	}
+	return "Редагувати котушку"
+}
+
+func reelDialogAction(id int) string {
+	if id == 0 {
+		return "/reels"
+	}
+	return fmt.Sprintf("/reels/%d", id)
+}
+
+func reelStr(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
+func reelIntStr(v *int) string {
+	if v == nil {
+		return ""
+	}
+	return fmt.Sprintf("%d", *v)
+}
