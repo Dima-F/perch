@@ -75,7 +75,7 @@ func (h *LocationHandler) Edit(c *fiber.Ctx) error {
 	}
 	loc, err := h.locations.Get(c.Context(), id)
 	if err != nil {
-		return fiber.ErrNotFound
+		return err
 	}
 	wbs, err := h.waterBodies.List(c.Context())
 	if err != nil {

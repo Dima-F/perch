@@ -75,7 +75,7 @@ func (h *ReelHandler) Edit(c *fiber.Ctx) error {
 	}
 	r, err := h.reels.Get(c.Context(), id)
 	if err != nil {
-		return fiber.ErrNotFound
+		return err
 	}
 	brands, err := h.brands.List(c.Context())
 	if err != nil {

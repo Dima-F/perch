@@ -75,7 +75,7 @@ func (h *BraidedLineHandler) Edit(c *fiber.Ctx) error {
 	}
 	bl, err := h.braidedLines.Get(c.Context(), id)
 	if err != nil {
-		return fiber.ErrNotFound
+		return err
 	}
 	brands, err := h.brands.List(c.Context())
 	if err != nil {

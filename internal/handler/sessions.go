@@ -53,7 +53,7 @@ func (h *SessionHandler) Show(c *fiber.Ctx) error {
 	}
 	session, err := h.sessions.Get(c.Context(), id)
 	if err != nil {
-		return fiber.ErrNotFound
+		return err
 	}
 	catches, err := h.catches.ListBySession(c.Context(), id)
 	if err != nil {
@@ -106,7 +106,7 @@ func (h *SessionHandler) Edit(c *fiber.Ctx) error {
 	}
 	s, err := h.sessions.Get(c.Context(), id)
 	if err != nil {
-		return fiber.ErrNotFound
+		return err
 	}
 	s.FishingTypes, _ = h.sessions.ListSessionFishingTypes(c.Context(), id)
 	allTypes, err := h.fishingTypes.List(c.Context())

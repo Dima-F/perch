@@ -77,7 +77,7 @@ func (h *CatchHandler) Edit(c *fiber.Ctx) error {
 	}
 	catch, err := h.catches.Get(c.Context(), id)
 	if err != nil {
-		return fiber.ErrNotFound
+		return err
 	}
 	fish, err := h.fishSpecies.List(c.Context())
 	if err != nil {

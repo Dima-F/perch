@@ -44,13 +44,7 @@ func main() {
 	h := handler.New(sessions, catches, locations, lures, lureModels, lureTypes, fishingTypes, waterBodies, waterBodyTypes, brands, fishSpecies, blanks, blankTypes, reels, braidedLines, spools)
 
 	app := fiber.New(fiber.Config{
-		ErrorHandler: func(c *fiber.Ctx, err error) error {
-			code := fiber.StatusInternalServerError
-			if e, ok := err.(*fiber.Error); ok {
-				code = e.Code
-			}
-			return c.Status(code).SendString(err.Error())
-		},
+		ErrorHandler: handler.ErrorHandler,
 	})
 
 	app.Use(logger.New())

@@ -185,9 +185,8 @@ templ SessionDetail(session *models.FishingSession, catches []models.Catch, loca
 					"onclick":   "document.getElementById('session-dialog').showModal()",
 				})
 				@components.BtnIconAction("delete-outline", "Видалити", "outline danger", templ.Attributes{
-					"hx-post":                   fmt.Sprintf("/sessions/%d/delete", session.ID),
-					"hx-confirm":                "Видалити сесію?",
-					"hx-on:htmx:response-error": "alert(event.detail.xhr.responseText)",
+					"hx-post":    fmt.Sprintf("/sessions/%d/delete", session.ID),
+					"hx-confirm": "Видалити сесію?",
 				})
 			</div>
 		</div>

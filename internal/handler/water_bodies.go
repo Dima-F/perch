@@ -75,7 +75,7 @@ func (h *WaterBodyHandler) Edit(c *fiber.Ctx) error {
 	}
 	wb, err := h.waterBodies.Get(c.Context(), id)
 	if err != nil {
-		return fiber.ErrNotFound
+		return err
 	}
 	types, err := h.waterBodyTypes.List(c.Context())
 	if err != nil {

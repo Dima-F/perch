@@ -82,7 +82,7 @@ func (h *BlankHandler) Edit(c *fiber.Ctx) error {
 	}
 	b, err := h.blanks.Get(c.Context(), id)
 	if err != nil {
-		return fiber.ErrNotFound
+		return err
 	}
 	bts, err := h.blankTypes.List(c.Context())
 	if err != nil {

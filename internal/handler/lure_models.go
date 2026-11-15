@@ -82,7 +82,7 @@ func (h *LureModelHandler) Edit(c *fiber.Ctx) error {
 	}
 	m, err := h.lureModels.Get(c.Context(), id)
 	if err != nil {
-		return fiber.ErrNotFound
+		return err
 	}
 	lts, err := h.lureTypes.List(c.Context())
 	if err != nil {

@@ -63,7 +63,7 @@ func (h *FishSpeciesHandler) Edit(c *fiber.Ctx) error {
 	}
 	f, err := h.fishSpecies.Get(c.Context(), id)
 	if err != nil {
-		return fiber.ErrNotFound
+		return err
 	}
 	return render(c, pages.FishSpeciesFormDialog(*f, ""))
 }

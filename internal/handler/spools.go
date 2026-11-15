@@ -82,7 +82,7 @@ func (h *SpoolHandler) Edit(c *fiber.Ctx) error {
 	}
 	s, err := h.spools.Get(c.Context(), id)
 	if err != nil {
-		return fiber.ErrNotFound
+		return err
 	}
 	reels, err := h.reels.List(c.Context())
 	if err != nil {

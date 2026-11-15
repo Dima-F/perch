@@ -63,7 +63,7 @@ func (h *BrandHandler) Edit(c *fiber.Ctx) error {
 	}
 	b, err := h.brands.Get(c.Context(), id)
 	if err != nil {
-		return fiber.ErrNotFound
+		return err
 	}
 	return render(c, pages.BrandFormDialog(*b, ""))
 }
