@@ -143,3 +143,67 @@ header[class*="container"] {
   margin-right: 0.25rem;
   border-radius: var(--pico-border-radius);
 }
+
+/* Select with search (static/js/select-search.js) */
+.select-search {
+  position: relative;
+}
+.select-search-native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0 !important;
+  bottom: 0;
+  left: 50%;
+}
+.select-search input[role="combobox"] {
+  padding-inline-end: calc(var(--pico-form-element-spacing-horizontal) + 1.5rem);
+  background-image: var(--pico-icon-chevron);
+  background-position: center right 0.75rem;
+  background-size: 1rem auto;
+  background-repeat: no-repeat;
+}
+.select-search ul[role="listbox"] {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% - var(--pico-spacing) + 2px);
+  left: 0;
+  right: 0;
+  max-height: 15rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: var(--pico-dropdown-background-color);
+  border: var(--pico-border-width) solid var(--pico-dropdown-border-color);
+  border-radius: var(--pico-border-radius);
+  box-shadow: var(--pico-dropdown-box-shadow);
+}
+.select-search ul[role="listbox"] li {
+  list-style: none;
+  margin: 0;
+  padding: calc(var(--pico-form-element-spacing-vertical) * 0.5) var(--pico-form-element-spacing-horizontal);
+  cursor: pointer;
+  color: var(--pico-dropdown-color);
+}
+.select-search ul[role="listbox"] li.active,
+.select-search ul[role="listbox"] li:hover {
+  background: var(--pico-dropdown-hover-background-color);
+}
+.select-search ul[role="listbox"] li[aria-selected="true"] {
+  font-weight: 600;
+}
+.select-search ul[role="listbox"] li.placeholder,
+.select-search ul[role="listbox"] li.empty {
+  color: var(--pico-muted-color);
+}
+.select-search ul[role="listbox"] li.empty {
+  cursor: default;
+  background: none;
+}

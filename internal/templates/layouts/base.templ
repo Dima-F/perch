@@ -8,6 +8,7 @@ templ Base(title string, module string, activePath string) {
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 			<title>{ title } — Perch</title>
 			<script src="/static/vendor/htmx.min.js"></script>
+			<script src="/static/js/select-search.js" defer></script>
 			<script>
 				// HTMX не свапає відповіді 4xx/5xx — показуємо текст помилки з сервера.
 				document.addEventListener("htmx:responseError", function (e) {

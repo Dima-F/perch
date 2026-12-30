@@ -26,7 +26,7 @@ templ InputTextarea(id, name, label string, rows int, value *string) {
 templ InputSelect(id, name, label string, required bool) {
 	<label for={ id }>
 		{ label }
-		<select id={ id } name={ name } required?={ required }>
+		<select id={ id } name={ name } required?={ required } data-search>
 			{ children... }
 		</select>
 	</label>

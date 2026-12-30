@@ -15,7 +15,7 @@ const catchSelect = `
 	       c.avg_length_cm, c.max_length_cm, c.notes, c.weight_g,
 	       c.jig_weight_g, c.jig_setup,
 	       f.name,
-	       m.name, b.name, l.color
+	       m.name, b.name, l.color, l.size
 	FROM catches c
 	JOIN fish_species f ON f.id = c.fish_id
 	LEFT JOIN lures l ON l.id = c.lure_id
@@ -25,13 +25,13 @@ const catchSelect = `
 func scanCatch(row interface{ Scan(...any) error }) (*models.Catch, error) {
 	var c models.Catch
 	var fish models.FishSpecies
-	var lureModel, lureBrand, lureColor sql.NullString
+	var lureModel, lureBrand, lureColor, lureSize sql.NullString
 	err := row.Scan(
 		&c.ID, &c.SessionID, &c.FishID, &c.LureID, &c.Count, &c.LostCount,
 		&c.AvgLengthCm, &c.MaxLengthCm, &c.Notes, &c.WeightG,
 		&c.JigWeightG, &c.JigSetup,
 		&fish.Name,
-		&lureModel, &lureBrand, &lureColor,
+		&lureModel, &lureBrand, &lureColor, &lureSize,
 	)
 	if err != nil {
 		return nil, err
@@ -46,6 +46,9 @@ func scanCatch(row interface{ Scan(...any) error }) (*models.Catch, error) {
 		lure := models.Lure{ID: *c.LureID, LureModel: &lm}
 		if lureColor.Valid {
 			lure.Color = &lureColor.String
+		}
+		if lureSize.Valid {
+			lure.Size = &lureSize.String
 		}
 		c.Lure = &lure
 	}

@@ -162,6 +162,9 @@ templ CatchRowPartial(c models.Catch) {
 				if c.Lure.Color != nil {
 					{ " (" + *c.Lure.Color + ")" }
 				}
+				if c.Lure.Size != nil {
+					{ " " + *c.Lure.Size }
+				}
 			}
 		</td>
 		<td>

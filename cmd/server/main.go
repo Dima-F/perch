@@ -48,6 +48,12 @@ func main() {
 	})
 
 	app.Use(logger.New())
+	// no-cache: браузер завжди ревалідує статику (304 за Last-Modified),
+	// щоб після змін CSS/JS не підтягувалась застаріла версія з кешу.
+	app.Use("/static", func(c *fiber.Ctx) error {
+		c.Set(fiber.HeaderCacheControl, "no-cache")
+		return c.Next()
+	})
 	app.Static("/static", "./static")
 
 	app.Get("/", h.Sessions.List)
